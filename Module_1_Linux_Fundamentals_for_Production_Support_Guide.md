@@ -24,25 +24,10 @@ Open **PowerShell** as the Windows user who will run SSH. Change the filename be
 
 ```powershell
 $key = "$env:USERPROFILE\Downloads\my-ec2-key.pem"
+$me = whoami
 
-$me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
-$acl = Get-Acl -LiteralPath $key -ErrorAction Stop
-
-# Remove inherited permissions and clear existing access rules on this file.
-$acl.SetAccessRuleProtection($true, $false)
-foreach ($rule in @($acl.Access)) {
-    $acl.RemoveAccessRuleSpecific($rule)
-}
-
-# Set your account as the owner and grant it read access.
-$acl.SetOwner($me)
-$readRule = [System.Security.AccessControl.FileSystemAccessRule]::new(
-    $me, "Read", "Allow"
-)
-$acl.AddAccessRule($readRule)
-Set-Acl -LiteralPath $key -AclObject $acl -ErrorAction Stop
-
-# Confirm the file lists only your account with read access.
+icacls.exe $key /grant:r "${me}:(R)"
+icacls.exe $key /inheritance:r
 icacls.exe $key
 ```
 
@@ -53,6 +38,7 @@ ssh -i "$key" ubuntu@EC2_PUBLIC_IP
 ```
 
 [AWS EC2 SSH prerequisites](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connection-prereqs-general.html)  
+  
 Run the remaining commands in the **EC2 Ubuntu shell** as your regular user. Use sudo only for the marked administrator tasks. Keep this shell open for the mini exercises. If you reconnect, re-create the lab variable with the same value.
 
 ```bash
