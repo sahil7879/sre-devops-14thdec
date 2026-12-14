@@ -18,7 +18,41 @@ Use this module to build a baseline, investigate host and service symptoms, and 
 ```bash
 ssh -i "PATH_TO_PRIVATE_KEY" ubuntu@EC2_SSH_ADDRESS
 ```
+### Set private key permissions on Windows
 
+Open **PowerShell** as the Windows user who will run SSH. Change the filename below to match your downloaded `.pem` file. These commands give only your Windows account read access to that file.
+
+```powershell
+$key = "$env:USERPROFILE\Downloads\my-ec2-key.pem"
+
+$me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+$acl = Get-Acl -LiteralPath $key -ErrorAction Stop
+
+# Remove inherited permissions and clear existing access rules on this file.
+$acl.SetAccessRuleProtection($true, $false)
+foreach ($rule in @($acl.Access)) {
+    $acl.RemoveAccessRuleSpecific($rule)
+}
+
+# Set your account as the owner and grant it read access.
+$acl.SetOwner($me)
+$readRule = [System.Security.AccessControl.FileSystemAccessRule]::new(
+    $me, "Read", "Allow"
+)
+$acl.AddAccessRule($readRule)
+Set-Acl -LiteralPath $key -AclObject $acl -ErrorAction Stop
+
+# Confirm the file lists only your account with read access.
+icacls.exe $key
+```
+
+Replace `EC2_PUBLIC_IP` with the instance’s public IPv4 address or public DNS name. For the Ubuntu AMI, connect as `ubuntu`.
+
+```powershell
+ssh -i "$key" ubuntu@EC2_PUBLIC_IP
+```
+
+[AWS EC2 SSH prerequisites](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connection-prereqs-general.html)  
 Run the remaining commands in the **EC2 Ubuntu shell** as your regular user. Use sudo only for the marked administrator tasks. Keep this shell open for the mini exercises. If you reconnect, re-create the lab variable with the same value.
 
 ```bash
