@@ -390,7 +390,6 @@ A variable is a named location used to hold a value.
 ```bash
 NAME="Sahil"
 ROLE="DevOps Engineer"
-EXPERIENCE=5
 ```
 
 Access the variables using `$`.
@@ -398,7 +397,6 @@ Access the variables using `$`.
 ```bash
 echo "$NAME"
 echo "$ROLE"
-echo "$EXPERIENCE"
 ```
 
 Output:
@@ -406,7 +404,6 @@ Output:
 ```text
 Sahil
 DevOps Engineer
-5
 ```
 
 ### Important syntax rule
